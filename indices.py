@@ -30,25 +30,7 @@ def _cibles(role, verite):
         for i in new:
             innocente.append(i["code"])
     return implique, innocente
-"""
-detective = {
- "nom": "Warne",
- "chapitre": 4,
- "score": 25,
- "suspects_identifies": ["V01", "V03", "V05"],
- "indices_trouves": ["I01", "I03", "I04", "I05"]
-}
-verite = {
- "coupable_principal": "V04",
- "complice": "E02",
- "type_affaire": "voleur_complice",
- "innocente": None,
- "vol_au_depart": 20600000,
- "scores_de_base": {"V01": 18, "V02": 7, "V03": 25, "V04": 12,
- "V05": 21, "V06": 9, "V07": 28, "E01": 15,
- "E02": 23, "E03": 8, "E04": 19, "E05": 11
- } }
-"""
+
 def cartes_trouvees(detective, verite):
     new = charger_fichier("indices.json")
     ind = []
@@ -65,14 +47,7 @@ def cartes_trouvees(detective, verite):
         dico["les impliqués"], dico["les innocents"] = _cibles(i["role"], verite)
         res.append(dico)
     return res
-"""
-detective = {
- "nom": "Warne",
- "chapitre": 4,
- "score": 25,
- "suspects_identifies": ["V01", "V03", "V05"],
- "indices_trouves": ["I01", "I03", "I04", "I05"]
-}"""
+
 def analyser(detective, verite):
     scores = {}
     new = cartes_trouvees(detective, verite)
@@ -90,24 +65,15 @@ def analyser(detective, verite):
             if scores[j] < 0:
                 scores[j] = 0
         detective["hypotheses"] = []
+        for i in scores.values():
+            if i >= 70:
+                detective["hypotheses"].append("très suspect")
+            elif 45 <= i < 70:
+                detective["hypotheses"].append("suspect")
+            elif i <= 10:
+                detective["hypotheses"].append("quasiment innocenté")
+    return detective
 
-    return scores
-detective = {
- "nom": "Warne",
- "chapitre": 4,
- "score": 25,
- "suspects_identifies": ["V01", "V03", "V05"],
- "indices_trouves": ["I01", "I03", "I04", "I05"]}
-verite = {"coupable_principal": "V04",
- "complice": "E02",
- "type_affaire": "voleur_complice",
- "innocente": None,
- "vol_au_depart": 20600000,
- "scores_de_base": {"V01": 18, "V02": 7, "V03": 25, "V04": 12,
- "V05": 21, "V06": 9, "V07": 28, "E01": 15,
- "E02": 23, "E03": 8, "E04": 19, "E05": 11
- } }
-print(analyser(detective, verite))
 def afficher_cartes(detective, verite):
     new = cartes_trouvees(detective, verite)
     for i in new:
