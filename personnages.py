@@ -14,6 +14,7 @@ def lire_personnage(x):
 visiteurs = lire_personnage("visiteurs.json")
 employes = lire_personnage("employes.json")
 
+# -------- aide juste à la compréhension ------------
 print(visiteurs)
 print(employes)
 l = []
@@ -21,15 +22,26 @@ h = []
 for i in range(len(visiteurs)):
     l.append(visiteurs[i][1])
     h.append(visiteurs[i][0])
-print(l)
-print(h)
+print(l)    #liste des noms des visiteurs
+print(h)    #liste des codes des visiteurs
 
 g = []
 m = []
 for j in range(len(employes)):
     g.append(employes[j][0])
     m.append(employes[j][1])
-print(g)
-print(m)
+print(g)    #liste des codes des employés
+print(m)    #liste des noms des employés
+# -----------------------------------------------------
+codes = {}
+b = -1
+for i in h:
+    b += 1
+    codes[i] = l[b]
 
+b = -1
+for j in g:
+    b += 1
+    codes[j] = m[b]
 
+print(codes)
