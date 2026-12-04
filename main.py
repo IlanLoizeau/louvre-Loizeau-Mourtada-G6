@@ -1,14 +1,5 @@
 import time
-def txt_im(x):
-    y = x.split(" ")
-    for i in range(len(y)):
-        if y[i] == ".":
-            print(y[i], end=" ")
-            time.sleep(1.2)
-        else:
-            print(y[i], end=" ")
-            time.sleep(0.3)
-
+from mini_jeux import *
 
 def titre():
     texte = "Votre objectif est de découvrir la vérité derrière la disparition des trésors du louvre . Interroger les visiteurs et les employés afin de découvrir un potentiel coupable derrière cette disparition ."
@@ -16,7 +7,7 @@ def titre():
     for i in range(len(texteIm)):
         if texteIm[i] == ".":
             print(texteIm[i])
-            time.sleep(1.2)
+            time.sleep(1)
         else:
             print(texteIm[i], end=" ")
             time.sleep(0.3)
@@ -36,7 +27,9 @@ def main():
     txt = "Lancement de l'enquête . . ."
     print("")
     txt_im(txt)
-
+    #enigme_logique(detective)
+    #mots_cles(detective)
+    incoherence()
 if __name__=='__main__':
     main()
 
