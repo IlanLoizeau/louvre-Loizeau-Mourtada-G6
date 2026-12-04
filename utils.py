@@ -28,3 +28,4 @@ def trier(scores):
             if new[i][1] < new[j][1]:
                 new[i], new[j] = new[j], new[i]
 
+    return new
