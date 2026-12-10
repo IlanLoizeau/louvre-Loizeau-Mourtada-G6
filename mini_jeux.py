@@ -90,7 +90,9 @@ def mots_cles(detective):
     txt_im("La bonne réponse était : ", _normaliser(enigme["reponse"]))
     return False
 
-def incoherence():
+#def incoherence():
     print("")
     enigme = _charger_enigme("E03")
-    print(enigme)
+    a finir plus tard
+
+#def horaires(detective):

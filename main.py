@@ -33,3 +33,6 @@ def main():
 if __name__=='__main__':
     main()
 
+# diff type =
+# key : 'type'
+# value : 'voleur_unique' , 'voleur_complice' , 'faux_vol' , 'mise_en_scene'

@@ -32,7 +32,7 @@ for j in range(len(employes)):
     m.append(employes[j][1])
 print(g)    #liste des codes des employés
 print(m)    #liste des noms des employés
-# -----------------------------------------------------
+# ----------------------------------------------------
 codes = {}
 b = -1
 for i in h:
