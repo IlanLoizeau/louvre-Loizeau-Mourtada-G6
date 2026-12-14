@@ -26,11 +26,6 @@ def _charger_enigme(id):
         if found == False:
             return {}
 
-
-# ex d'usage de la fonction
-# E = _charger_enigme("E04")
-# print(E)
-
 def _normaliser(txt):
     accents = {
         'à': 'a', 'â': 'a', 'ä': 'a',
