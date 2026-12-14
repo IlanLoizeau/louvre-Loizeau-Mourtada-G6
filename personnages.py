@@ -1,6 +1,6 @@
 from utils import *
 import json
-def lire_personnage(x):
+def _lire_personnages(x):
     with open(chemin(x), "r" ,encoding= "utf-8") as f1:
         t1 = ()
         t2 = []
@@ -11,8 +11,8 @@ def lire_personnage(x):
             t2.append(t1)
         return tuple(t2)
 
-visiteurs = lire_personnage("visiteurs.json")
-employes = lire_personnage("employes.json")
+visiteurs = _lire_personnages("visiteurs.json")
+employes = _lire_personnages("employes.json")
 
 # -------- aide juste à la compréhension ------------
 print(visiteurs)

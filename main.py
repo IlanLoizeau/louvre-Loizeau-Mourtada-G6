@@ -27,12 +27,7 @@ def main():
     txt = "Lancement de l'enquête . . ."
     print("")
     txt_im(txt)
-    #enigme_logique(detective)
-    #mots_cles(detective)
-    incoherence()
+
+
 if __name__=='__main__':
     main()
-
-# diff type =
-# key : 'type'
-# value : 'voleur_unique' , 'voleur_complice' , 'faux_vol' , 'mise_en_scene'
