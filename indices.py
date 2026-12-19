@@ -53,6 +53,12 @@ def analyser(detective, verite):
     new = cartes_trouvees(detective, verite)
     for i in verite["scores_de_base"].keys():
         scores[i] = verite["scores_de_base"][i]
+    visi, e = {}, {}
+    fich1, fich2 = charger_fichier("visiteurs.json"), charger_fichier("employes.json")
+    for i in fich1:
+        visi[i["code"]]= i["nom"]
+    for i in fich2:
+        e[i["code"]] = i["nom"]
     for i in new:
         for j in i["les impliqués"]:
             if scores[j] < 100:
@@ -64,14 +70,18 @@ def analyser(detective, verite):
                 scores[j] -= 20
             if scores[j] < 0:
                 scores[j] = 0
-        detective["hypotheses"] = []
-        for i in scores.values():
-            if i >= 70:
-                detective["hypotheses"].append("très suspect")
-            elif 45 <= i < 70:
-                detective["hypotheses"].append("suspect")
-            elif i <= 10:
-                detective["hypotheses"].append("quasiment innocenté")
+    detective["hypotheses"] = []
+    for i in scores:
+        if i in visi:
+            v = visi[i]
+        else:
+            v = e[i]
+        if scores[i] >= 70:
+            detective["hypotheses"].append("{} : très suspect - concentrez vos recherches".format(v))
+        elif 45 <= scores[i] < 70:
+            detective["hypotheses"].append("{} : suspect - il faut l'interroger en priorité".format(v))
+        elif scores[i] <= 10:
+            detective["hypotheses"].append("{} : quasiment innocenté".format(v))
     return detective
 
 def afficher_cartes(detective, verite):

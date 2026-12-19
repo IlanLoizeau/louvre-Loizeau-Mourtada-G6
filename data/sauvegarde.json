@@ -1,6 +1,43 @@
 {
-    "detective": null,
-    "contexte": null,
-    "verite": null,
-    "sauvegarde_le": null
+    "detective": {
+        "nom": "Warne",
+        "chapitre": 4,
+        "score": 35,
+        "suspects_identifies": [
+            "V01",
+            "V03",
+            "V05"
+        ],
+        "indices_trouves": [
+            "I01",
+            "I03",
+            "I04",
+            "I05"
+        ]
+    },
+    "contexte": {
+        "interroges": []
+    },
+    "verite": {
+        "coupable_principal": "V04",
+        "complice": null,
+        "type_affaire": "voleur_unique",
+        "innocente": null,
+        "vol_au_depart": 20600000,
+        "score_de_bases": {
+            "V01": 10,
+            "V02": 19,
+            "V03": 15,
+            "V04": 9,
+            "V05": 23,
+            "V06": 15,
+            "V07": 19,
+            "E01": 13,
+            "E02": 26,
+            "E03": 27,
+            "E04": 8,
+            "E05": 20
+        }
+    },
+    "sauvegarde_le": "19/12/2026 15:55:38"
 }

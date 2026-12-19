@@ -6,7 +6,7 @@ from utils import *
 from sauvegarde import *
 import os
 def entrer():
-    input("appuyer sur entrée")
+    input("Appuyer sur Entrée pour continuer")
 def _generer_partie():
     affaires = ["voleur_unique", "voleur_complice", "mise_en_scene", "faux_vol"]
     aff = mystere.randint(0, len(affaires)-1)
@@ -32,7 +32,7 @@ def _generer_partie():
     verite["vol_au_depart"] = 0
     obj = charger_fichier("objets_voles.json")
     for i in obj:
-        verite["vol_au_depart"] += i["valeur_estime"]
+        verite["vol_au_depart"] += i["valeur_estimee"]
     verite["score_de_bases"] = {}
     for i in coup:
         verite["score_de_bases"][i["code"]] = mystere.randint(5,30)
@@ -98,28 +98,11 @@ def _chapitre1(detective, contexte, verite):
     print()
     print("Vous gagnez la Galerie d'Apollon : quatre vitrines vides, un sas d'alarme neutralisé, et un personnel sous le choc. L'enquête commence.")
     print()
-    input("Appuyez sur Entrée pour continuer...")
+    entrer()
     detective["chapitre"] = 2
     noter_au_journal("Il y a eu un vol")
 
-detective = {
- "nom": "Warne",
- "chapitre": 4,
- "score": 25,
- "suspects_identifies": ["V01", "V03", "V05"],
- "indices_trouves": ["I01", "I03", "I04", "I05"]
-}
-verite = {
- "coupable_principal": "V04",
- "complice": "E02",
- "type_affaire": "voleur_complice",
- "innocente": None,
- "vol_au_depart": 20600000,
- "scores_de_base": {"V01": 18, "V02": 7, "V03": 25, "V04": 12,
- "V05": 21, "V06": 9, "V07": 28, "E01": 15,
- "E02": 23, "E03": 8, "E04": 19, "E05": 11
- } }
-_chapitre1(detective, {}, verite)
+
 def _chapitre2(detective, contexte, verite):
     print("==============================================================")
     print("CHAPITRE 2 — INSPECTION DE LA SCÈNE")
@@ -151,7 +134,7 @@ def _chapitre2(detective, contexte, verite):
         print("code forcé")
     detective["chapitre"] = 3
     noter_au_journal("Enigme logique résolu !")
-    input("Appuyez sur entrée pour continuer")
+    entrer()
 
 def _chapitre3(detective, contexte, verite):
     print("==============================================================")
@@ -191,7 +174,6 @@ def _chapitre3(detective, contexte, verite):
                 if new2[i] == c:
                     del new2[i]
                     break
-
     print("Avant de quitter le musée, un gardien vous remet le registre de nuit retrouvé sur une clé USB dans le bureau de la sécurité.")
     _relever_indice(detective, "I03", verite)
     print("  [+ Indice I03 ajouté à votre dossier]")
@@ -212,8 +194,8 @@ def _chapitre3(detective, contexte, verite):
         print(" [+ Indice I05 ajouté à votre dossier]")
     noter_au_journal("Fin des interrogations")
     detective["chapitre"] = 4
-    input("Appuyez sur Entrée pour continuer...")
-_chapitre3(detective, {"interroges": ["V01", "V03", "E02"]}, verite)
+    entrer()
+
 def _chapitre4(detective, contexte, verite):
     pass
 
@@ -243,3 +225,4 @@ def debuter_enquete(detective):
         sauvegarder(detective, contexte, veri)
     _chapitre6(detective, contexte, veri)
     effacer()
+
