@@ -1,5 +1,5 @@
 from utils import *
-from indices import *
+from indices import _cibles
 import random as temoin
 def trouver_personne(code):
     new, new2 = charger_fichier("visiteurs.json"), charger_fichier("employes.json")
@@ -27,11 +27,12 @@ def interroger(detective, code, verite, contexte):
     check = temoin.randint(1, 10)
     if check <= 3:
         attino, attcoup = "nerveux", "calme"
-    print("témoignage obtenu :", temcod[0][statu][select])
+    print("  {} déclare : « {} »".format(temcod[0]["nom"], temcod[0][statu][select]))
     if statu == "coupable":
-        print("microattitude = ", attcoup)
+        micro = attcoup
     else:
-        print("microattitude = ", attino)
+        micro,statu = attino, "témoin"
+    print(" Micro-attitude : le {} est {} et répond avec précision.".format(statu, micro))
     if code not in contexte["interroges"]:
         contexte["interroges"].append(code)
     if len(contexte["interroges"]) == 1:

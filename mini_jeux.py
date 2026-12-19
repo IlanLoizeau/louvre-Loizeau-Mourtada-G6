@@ -26,6 +26,11 @@ def _charger_enigme(id):
         if found == False:
             return {}
 
+
+# ex d'usage de la fonction
+# E = _charger_enigme("E04")
+# print(E)
+
 def _normaliser(txt):
     accents = {
         'à': 'a', 'â': 'a', 'ä': 'a',
@@ -67,10 +72,10 @@ def enigme_logique(detective):
 def mots_cles(detective):
     print("")
     enigme = _charger_enigme("E02")
-    print(enigme["titre"])
+    txt_im(enigme["titre"])
     time.sleep(0.5)
-    print(enigme["texte"])
-    print("Trouvez le mot clé : ")
+    txt_im(enigme["texte"])
+    txt_im("Trouvez le mot clé : ")
     print("")
     c = 0
     while c < 3:
@@ -82,5 +87,12 @@ def mots_cles(detective):
             c += 1
             detective["score"] += -2
 
-    print("La bonne réponse était : ", _normaliser(enigme["reponse"]))
+    txt_im("La bonne réponse était : ", _normaliser(enigme["reponse"]))
     return False
+
+#def incoherence():
+    print("")
+    enigme = _charger_enigme("E03")
+    a finir plus tard
+
+#def horaires(detective):S

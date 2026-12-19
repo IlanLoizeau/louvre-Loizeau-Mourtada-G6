@@ -1,0 +1,331 @@
+[1mdiff --git a/data/journal_enquete.txt b/data/journal_enquete.txt[m
+[1mindex e69de29..391a1dd 100644[m
+[1m--- a/data/journal_enquete.txt[m
+[1m+++ b/data/journal_enquete.txt[m
+[36m@@ -0,0 +1 @@[m
+[32m+[m[32mIl y a eu un volIl y a eu un volIl y a eu un volIl y a eu un volIl y a eu un volIl y a eu un volIl y a eu un vol[m
+\ No newline at end of file[m
+[1mdiff --git a/enquete.py b/enquete.py[m
+[1mindex d900d21..b5a1ed5 100644[m
+[1m--- a/enquete.py[m
+[1m+++ b/enquete.py[m
+[36m@@ -1,5 +1,5 @@[m
+ from utils import *[m
+[31m-from indices import *[m
+[32m+[m[32mfrom indices import _cibles[m
+ import random as temoin[m
+ def trouver_personne(code):[m
+     new, new2 = charger_fichier("visiteurs.json"), charger_fichier("employes.json")[m
+[36m@@ -27,11 +27,12 @@[m [mdef interroger(detective, code, verite, contexte):[m
+     check = temoin.randint(1, 10)[m
+     if check <= 3:[m
+         attino, attcoup = "nerveux", "calme"[m
+[31m-    print("témoignage obtenu :", temcod[0][statu][select])[m
+[32m+[m[32m    print("  {} déclare : « {} »".format(temcod[0]["nom"], temcod[0][statu][select]))[m
+     if statu == "coupable":[m
+[31m-        print("microattitude = ", attcoup)[m
+[32m+[m[32m        micro = attcoup[m
+     else:[m
+[31m-        print("microattitude = ", attino)[m
+[32m+[m[32m        micro,statu = attino, "témoin"[m
+[32m+[m[32m    print(" Micro-attitude : le {} est {} et répond avec précision.".format(statu, micro))[m
+     if code not in contexte["interroges"]:[m
+         contexte["interroges"].append(code)[m
+     if len(contexte["interroges"]) == 1:[m
+[1mdiff --git a/jeu.py b/jeu.py[m
+[1mindex e69de29..bb345fa 100644[m
+[1m--- a/jeu.py[m
+[1m+++ b/jeu.py[m
+[36m@@ -0,0 +1,245 @@[m
+[32m+[m[32mimport random as mystere[m
+[32m+[m[32mfrom indices import *[m
+[32m+[m[32mfrom enquete import *[m
+[32m+[m[32mfrom mini_jeux import *[m
+[32m+[m[32mfrom utils import *[m
+[32m+[m[32mfrom sauvegarde import *[m
+[32m+[m[32mimport os[m
+[32m+[m[32mdef entrer():[m
+[32m+[m[32m    input("appuyer sur entrée")[m
+[32m+[m[32mdef _generer_partie():[m
+[32m+[m[32m    affaires = ["voleur_unique", "voleur_complice", "mise_en_scene", "faux_vol"][m
+[32m+[m[32m    aff = mystere.randint(0, len(affaires)-1)[m
+[32m+[m[32m    coup, comp = charger_fichier("visiteurs.json"), charger_fichier("employes.json")[m
+[32m+[m[32m    guilt = mystere.randint(0, len(coup)-1)[m
+[32m+[m[32m    verite = {}[m
+[32m+[m[32m    if affaires[aff] == "faux_vol":[m
+[32m+[m[32m        verite["coupable_principal"] = None[m
+[32m+[m[32m    else:[m
+[32m+[m[32m        verite["coupable_principal"] = coup[guilt]["code"][m
+[32m+[m[32m    tmp = mystere.randint(0, len(comp)-1)[m
+[32m+[m[32m    if affaires[aff] == "voleur_complice":[m
+[32m+[m[32m        verite["complice"] = comp[tmp]["code"][m
+[32m+[m[32m        del comp[tmp][m
+[32m+[m[32m    else:[m
+[32m+[m[32m        verite["complice"] = None[m
+[32m+[m[32m    verite["type_affaire"]= affaires[aff][m
+[32m+[m[32m    if affaires[aff] == "mise_en_scene":[m
+[32m+[m[32m        inno = mystere.randint(0, len(comp) - 1)[m
+[32m+[m[32m        verite["innocente"] = coup[inno]["code"][m
+[32m+[m[32m    else:[m
+[32m+[m[32m        verite["innocente"] = None[m
+[32m+[m[32m    verite["vol_au_depart"] = 0[m
+[32m+[m[32m    obj = charger_fichier("objets_voles.json")[m
+[32m+[m[32m    for i in obj:[m
+[32m+[m[32m        verite["vol_au_depart"] += i["valeur_estime"][m
+[32m+[m[32m    verite["score_de_bases"] = {}[m
+[32m+[m[32m    for i in coup:[m
+[32m+[m[32m        verite["score_de_bases"][i["code"]] = mystere.randint(5,30)[m
+[32m+[m[32m    for i in comp:[m
+[32m+[m[32m        verite["score_de_bases"][i["code"]] = mystere.randint(5,30)[m
+[32m+[m[32m    with open(chemin("verite_partie.json"), "w", encoding = "utf-8") as f:[m
+[32m+[m[32m        json.dump(verite, f, ensure_ascii = False, indent= 4)[m
+[32m+[m[32m    return verite[m
+[32m+[m[32mdef _afficher_etat(detective, verite):[m
+[32m+[m[32m    print("--- État de l'enquête - Chapitre {} ---".format(detective["chapitre"]))[m
+[32m+[m[32m    print("Score du détective : {}".format(detective["score"]))[m
+[32m+[m[32m    new, idperso = choisir_indices(verite["type_affaire"]), [][m
+[32m+[m[32m    visi = charger_fichier("visiteurs.json")[m
+[32m+[m[32m    for i in detective["suspects_identifies"]:[m
+[32m+[m[32m        for j in visi:[m
+[32m+[m[32m            if j["code"] == i:[m
+[32m+[m[32m                idperso.append(j["nom"])[m
+[32m+[m[32m                break[m
+[32m+[m[32m    print(f"Suspects identifiés ({len(detective["suspects_identifies"])}/{len(visi)}) : ", end= "")[m
+[32m+[m[32m    for i in range(len(idperso)-1):[m
+[32m+[m[32m        print(idperso[i], end =", ")[m
+[32m+[m[32m    print(idperso[-1])[m
+[32m+[m[32m    print(f"Indices trouvés ({len(detective["indices_trouves"])}/{len(new)}) : ", end = " ")[m
+[32m+[m[32m    for i in detective["indices_trouves"][:-1]:[m
+[32m+[m[32m        print(i, end = ", ")[m
+[32m+[m[32m    print(detective["indices_trouves"][-1])[m
+[32m+[m
+[32m+[m[32mdef _relever_indice(detective, code, verite):[m
+[32m+[m[32m    if code in choisir_indices(verite["type_affaire"]) and code not in detective["indices_trouves"]:[m
+[32m+[m[32m        detective["indices_trouves"].append(code)[m
+[32m+[m
+[32m+[m[32mdef _chapitre1(detective, contexte, verite):[m
+[32m+[m[32m    print("==============================================================")[m
+[32m+[m[32m    print("CHAPITRE 1 - DÉCOUVERTE DU VOL")[m
+[32m+[m[32m    print("==============================================================")[m
+[32m+[m[32m    print()[m
+[32m+[m[32m    print("Paris, 8 h 05. Une nuit froide de mars vient de s'achever.")[m
+[32m+[m[32m    print("Le téléphone sonne : le directeur du musée du Louvre est au bout du fil.")[m
+[32m+[m[32m    print()[m
+[32m+[m[32m    print("« Détective {}, il faut venir immédiatemment ! Cette nuit, la Galerie d'Apollon a été dérobée. Quatre pièces majeurers ont disparu »".format(detective["nom"]))[m
+[32m+[m[32m    new = charger_fichier("objets_voles.json")[m
+[32m+[m[32m    print()[m
+[32m+[m[32m    print("Liste des pièces disparues : ")[m
+[32m+[m[32m    for i in new:[m
+[32m+[m[32m        res, str1 = "", str(i["valeur_estimee"])[m
+[32m+[m[32m        k = len(str1) - 1[m
+[32m+[m[32m        while k >= 0:[m
+[32m+[m[32m            j = k[m
+[32m+[m[32m            while j >= 0 and j >= k - 2:[m
+[32m+[m[32m                res, j = res + str1[j], j - 1[m
+[32m+[m[32m            res += " "[m
+[32m+[m[32m            k = j[m
+[32m+[m[32m        print(" • {} - {} - vitrine {} - {} - {} €".format(i["id"], i["nom"], i["vitrine"], i["emplacement"], res[:-1][::-1]))[m
+[32m+[m[32m    res, str1 = "", str(verite["vol_au_depart"])[m
+[32m+[m[32m    k = len(str1)-1[m
+[32m+[m[32m    while k >= 0:[m
+[32m+[m[32m        j = k[m
+[32m+[m[32m        while j >= 0 and j >= k - 2:[m
+[32m+[m[32m            res, j = res + str1[j], j -1[m
+[32m+[m[32m        res += " "[m
+[32m+[m[32m        k = j[m
+[32m+[m[32m    print( "Valeur totale estimée : {} €".format(res[:-1][::-1]))[m
+[32m+[m[32m    print()[m
+[32m+[m[32m    print("Vous gagnez la Galerie d'Apollon : quatre vitrines vides, un sas d'alarme neutralisé, et un personnel sous le choc. L'enquête commence.")[m
+[32m+[m[32m    print()[m
+[32m+[m[32m    input("Appuyez sur Entrée pour continuer...")[m
+[32m+[m[32m    detective["chapitre"] = 2[m
+[32m+[m[32m    noter_au_journal("Il y a eu un vol")[m
+[32m+[m
+[32m+[m[32mdetective = {[m
+[32m+[m[32m "nom": "Warne",[m
+[32m+[m[32m "chapitre": 4,[m
+[32m+[m[32m "score": 25,[m
+[32m+[m[32m "suspects_identifies": ["V01", "V03", "V05"],[m
+[32m+[m[32m "indices_trouves": ["I01", "I03", "I04", "I05"][m
+[32m+[m[32m}[m
+[32m+[m[32mverite = {[m
+[32m+[m[32m "coupable_principal": "V04",[m
+[32m+[m[32m "complice": "E02",[m
+[32m+[m[32m "type_affaire": "voleur_complice",[m
+[32m+[m[32m "innocente": None,[m
+[32m+[m[32m "vol_au_depart": 20600000,[m
+[32m+[m[32m "scores_de_base": {"V01": 18, "V02": 7, "V03": 25, "V04": 12,[m
+[32m+[m[32m "V05": 21, "V06": 9, "V07": 28, "E01": 15,[m
+[32m+[m[32m "E02": 23, "E03": 8, "E04": 19, "E05": 11[m
+[32m+[m[32m } }[m
+[32m+[m[32m_chapitre1(detective, {}, verite)[m
+[32m+[m[32mdef _chapitre2(detective, contexte, verite):[m
+[32m+[m[32m    print("==============================================================")[m
+[32m+[m[32m    print("CHAPITRE 2 — INSPECTION DE LA SCÈNE")[m
+[32m+[m[32m    print("==============================================================")[m
+[32m+[m[32m    print()[m
+[32m+[m[32m    print("La scène est bouclée, rubalises déployées. Vous examinez les vitrines :")[m
+[32m+[m[32m    print("les serrures V12, V14, V16 et V18 présentent des micro-rayures récentes,")[m
+[32m+[m[32m    print("et le système d'alarme a été neutralisé de 23 h 52 à 00 h 01.")[m
+[32m+[m[32m    _relever_indice(detective, "I01", verite)[m
+[32m+[m[32m    print("[+ Indice I01 ajouté à votre dossier]")[m
+[32m+[m[32m    print()[m
+[32m+[m[32m    print("Seule une personne connaissant le code de maintenance a pu agir ainsi.")[m
+[32m+[m[32m    print("Le directeur vous confie les accès : « Ouvrez la salle des caméras pour ")[m
+[32m+[m[32m    print("consulter les enregistrements de la nuit. ")[m
+[32m+[m[32m    print()[m
+[32m+[m[32m    print()[m
+[32m+[m[32m    print("---  ÉNIGME LOGIQUE ---")[m
+[32m+[m[32m    print("Le technicien a laissé une note : « Le code d'accès est le nombre de ")[m
+[32m+[m[32m    print("lettres de GALERIE D'APOLLON (sans espace ni apostrophe), suivi du nombre")[m
+[32m+[m[32m    print("de pièces dérobées. »")[m
+[32m+[m[32m    if enigme_logique(detective):[m
+[32m+[m[32m        print("Bien vu ! Le voyant passe au vert.")[m
+[32m+[m[32m        print()[m
+[32m+[m[32m        print("La salle des caméras est ouverte. Les images sont copiées ; leur analyse ")[m
+[32m+[m[32m        print("demandera quelques heures (elle sera disponible au chapitre 4).")[m
+[32m+[m[32m        print()[m
+[32m+[m[32m        input("Appuyez sur Entrée pour continuer...")[m
+[32m+[m[32m    else:[m
+[32m+[m[32m        print("code forcé")[m
+[32m+[m[32m    detective["chapitre"] = 3[m
+[32m+[m[32m    noter_au_journal("Enigme logique résolu !")[m
+[32m+[m[32m    input("Appuyez sur entrée pour continuer")[m
+[32m+[m
+[32m+[m[32mdef _chapitre3(detective, contexte, verite):[m
+[32m+[m[32m    print("==============================================================")[m
+[32m+[m[32m    print("CHAPITRE 3 — INTERROGATOIRES")[m
+[32m+[m[32m    print("==============================================================")[m
+[32m+[m[32m    print()[m
+[32m+[m[32m    new1, new2 = charger_fichier("visiteurs.json"), charger_fichier("employes.json")[m
+[32m+[m[32m    print("sept visiteurs étaient présents au musée durant la nuit : ")[m
+[32m+[m[32m    for i in new1:[m
+[32m+[m[32m        print("{} - {} ({})".format(i["code"], i["nom"], i["role"]))[m
+[32m+[m[32m    print()[m
+[32m+[m[32m    for i in new2:[m
+[32m+[m[32m        print("{} - {} ({})".format(i["code"], i["nom"], i["role"]))[m
+[32m+[m[32m    print("Interrogez les personnes une à une. Tapez un code (V01 à V07, E01 à")[m
+[32m+[m[32m    print("E05),'aide' pour rappeler la liste, ou 'suite' pour passer au chapitre")[m
+[32m+[m[32m    print("suivant.")[m
+[32m+[m[32m    print()[m
+[32m+[m[32m    cestfait = [][m
+[32m+[m[32m    while (new1 != [] or new2 != []):[m
+[32m+[m[32m        c = input("Code : ").upper()[m
+[32m+[m[32m        if c.lower() == "aide":[m
+[32m+[m[32m            print("Visiteurs : {} à {}. Employés : {} à {}".format(new1[0]["code"], new1[-1]["code"], new2[0]["code"], new2[-1]["code"]))[m
+[32m+[m[32m        elif c.lower() == "suite":[m
+[32m+[m[32m            break[m
+[32m+[m[32m        else:[m
+[32m+[m[32m            while trouver_personne(c) == (None, None, None) or c in cestfait:[m
+[32m+[m[32m                c= input("Erreur. Ca n'existe pas... //saisir le code : ").upper()[m
+[32m+[m[32m            print()[m
+[32m+[m[32m            print("Vous interrogez {}, {} (présent(e) hier soir).".format(trouver_personne(c)[1], trouver_personne(c)[2]))[m
+[32m+[m[32m            interroger(detective, c, verite, contexte)[m
+[32m+[m[32m            cestfait.append(c)[m
+[32m+[m[32m            for i in range(len(new1)):[m
+[32m+[m[32m                if new1[i] == c:[m
+[32m+[m[32m                    del new1[i][m
+[32m+[m[32m                    break[m
+[32m+[m[32m            for i in range(len(new2)):[m
+[32m+[m[32m                if new2[i] == c:[m
+[32m+[m[32m                    del new2[i][m
+[32m+[m[32m                    break[m
+[32m+[m
+[32m+[m[32m    print("Avant de quitter le musée, un gardien vous remet le registre de nuit retrouvé sur une clé USB dans le bureau de la sécurité.")[m
+[32m+[m[32m    _relever_indice(detective, "I03", verite)[m
+[32m+[m[32m    print("  [+ Indice I03 ajouté à votre dossier]")[m
+[32m+[m[32m    print()[m
+[32m+[m[32m    print("--- RECHERCHE DE MOTS-CLES ---")[m
+[32m+[m[32m    print("Contenu du registre (clé USB trouvée dans le bureau de la sécurité) :")[m
+[32m+[m[32m    print(" « 23:41 porte B — passage réserves. 23:47 couloir sud — aller réserves. 23:55 retour réserves. 00:03 réserves nord — contrôle. 00:12 réserves :rien à signaler. »")[m
+[32m+[m[32m    print("Quel mot-clé revient le plus souvent dans ce registre ?")[m
+[32m+[m[32m    if mots_cles(detective):[m
+[32m+[m[32m        print("Exact. Ce détail confirme plusieurs présences.")[m
+[32m+[m[32m        _relever_indice(detective, "I04", verite)[m
+[32m+[m[32m        print("  [+ Indice I04 ajouté à votre dossier]")[m
+[32m+[m[32m    else:[m
+[32m+[m[32m        print("Le registre reste inexploitable")[m
+[32m+[m[32m    print("En recoupant les déclarations, vous repérez une contradiction nette.")[m
+[32m+[m[32m    if "I05" in choisir_indices(verite["type_affaire"]):[m
+[32m+[m[32m        _relever_indice(detective, "I05", verite)[m
+[32m+[m[32m        print(" [+ Indice I05 ajouté à votre dossier]")[m
+[32m+[m[32m    noter_au_journal("Fin des interrogations")[m
+[32m+[m[32m    detective["chapitre"] = 4[m
+[32m+[m[32m    input("Appuyez sur Entrée pour continuer...")[m
+[32m+[m[32m_chapitre3(detective, {"interroges": ["V01", "V03", "E02"]}, verite)[m
+[32m+[m[32mdef _chapitre4(detective, contexte, verite):[m
+[32m+[m[32m    pass[m
+[32m+[m
+[32m+[m[32mdef _chapitre5(detective, contexte, verite):[m
+[32m+[m[32m    pass[m
+[32m+[m
+[32m+[m[32mdef _chapitre6(detective, contexte, verite):[m
+[32m+[m[32m    pass[m
+[32m+[m
+[32m+[m[32mdef debuter_enquete(detective):[m
+[32m+[m[32m    if verifier():[m
+[32m+[m[32m        res = charger()[m
+[32m+[m[32m        detective = res[0][m
+[32m+[m[32m    else:[m
+[32m+[m[32m        veri, contexte = _generer_partie(), {"interroges": []}[m
+[32m+[m[32m    while detective["chapitre"] < 6:[m
+[32m+[m[32m        if detective["chapitre"] == 1:[m
+[32m+[m[32m            _chapitre1(detective, contexte, veri)[m
+[32m+[m[32m        elif detective["chapitre"] == 2:[m
+[32m+[m[32m            _chapitre2(detective, contexte, veri)[m
+[32m+[m[32m        elif detective["chapitre"] == 3:[m
+[32m+[m[32m            _chapitre3(detective, contexte, veri)[m
+[32m+[m[32m        elif detective["chapitre"] == 4:[m
+[32m+[m[32m            _chapitre4(detective, contexte, veri)[m
+[32m+[m[32m        else:[m
+[32m+[m[32m            _chapitre5(detective, contexte, veri)[m
+[32m+[m[32m        sauvegarder(detective, contexte, veri)[m
+[32m+[m[32m    _chapitre6(detective, contexte, veri)[m
+[32m+[m[32m    effacer()[m
+[1mdiff --git a/mini_jeux.py b/mini_jeux.py[m
+[1mindex 13fe7ae..5b4fd71 100644[m
+[1m--- a/mini_jeux.py[m
+[1m+++ b/mini_jeux.py[m
+[36m@@ -26,6 +26,11 @@[m [mdef _charger_enigme(id):[m
+         if found == False:[m
+             return {}[m
+ [m
+[32m+[m
+[32m+[m[32m# ex d'usage de la fonction[m
+[32m+[m[32m# E = _charger_enigme("E04")[m
+[32m+[m[32m# print(E)[m
+[32m+[m
+ def _normaliser(txt):[m
+     accents = {[m
+         'à': 'a', 'â': 'a', 'ä': 'a',[m
+[36m@@ -67,10 +72,10 @@[m [mdef enigme_logique(detective):[m
+ def mots_cles(detective):[m
+     print("")[m
+     enigme = _charger_enigme("E02")[m
+[31m-    print(enigme["titre"])[m
+[32m+[m[32m    txt_im(enigme["titre"])[m
+     time.sleep(0.5)[m
+[31m-    print(enigme["texte"])[m
+[31m-    print("Trouvez le mot clé : ")[m
+[32m+[m[32m    txt_im(enigme["texte"])[m
+[32m+[m[32m    txt_im("Trouvez le mot clé : ")[m
+     print("")[m
+     c = 0[m
+     while c < 3:[m
+[36m@@ -82,5 +87,12 @@[m [mdef mots_cles(detective):[m
+             c += 1[m
+             detective["score"] += -2[m
+ [m
+[31m-    print("La bonne réponse était : ", _normaliser(enigme["reponse"]))[m
+[31m-    return False[m
+\ No newline at end of file[m
+[32m+[m[32m    txt_im("La bonne réponse était : ", _normaliser(enigme["reponse"]))[m
+[32m+[m[32m    return False[m
+[32m+[m
+[32m+[m[32m#def incoherence():[m
+[32m+[m[32m    print("")[m
+[32m+[m[32m    enigme = _charger_enigme("E03")[m
+[32m+[m[32m    a finir plus tard[m
+[32m+[m
+[32m+[m[32m#def horaires(detective):S[m
+\ No newline at end of file[m
